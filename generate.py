@@ -103,48 +103,66 @@ def split_paintings(works):
     recent = []
     old = []
 
-    def get_year(work):
-        value = (
+    MONTHS = {
+        "janvier": 1,
+        "février": 2,
+        "fevrier": 2,
+        "mars": 3,
+        "avril": 4,
+        "mai": 5,
+        "juin": 6,
+        "juillet": 7,
+        "août": 8,
+        "aout": 8,
+        "septembre": 9,
+        "octobre": 10,
+        "novembre": 11,
+        "décembre": 12,
+        "decembre": 12,
+    }
+
+    def get_sort_date(work):
+        value = str(
             work.get("year")
             or work.get("date")
             or ""
+        ).lower()
+
+        year_match = re.search(
+            r"\b(19|20)\d{2}\b",
+            value
         )
 
-        match = re.search(r"\b(19|20)\d{2}\b", str(value))
+        year = (
+            int(year_match.group())
+            if year_match
+            else 0
+        )
 
-        if match:
-            return int(match.group())
+        month = 0
 
-        return 0
+        for month_name, month_number in MONTHS.items():
+            if month_name in value:
+                month = month_number
+                break
+
+        return (year, month)
 
     for work in works:
-        year = get_year(work)
-
-        print(
-            "DEBUG PAINTING:",
-            work["folder_name"],
-            work["title"],
-            repr(work["year"]),
-            repr(work["date"]),
-            "=>",
-            year
-        )
+        year, month = get_sort_date(work)
 
         if year >= 2020:
             recent.append(work)
         else:
             old.append(work)
 
-    print("RECENT:", [w["title"] for w in recent])
-    print("OLD:", [w["title"] for w in old])
-
     recent.sort(
-        key=get_year,
+        key=get_sort_date,
         reverse=True
     )
 
     old.sort(
-        key=get_year,
+        key=get_sort_date,
         reverse=True
     )
 
